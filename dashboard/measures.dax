@@ -1,0 +1,161 @@
+/* ============================================================
+   PAGE: VLE DECLINE
+   ============================================================ */
+
+
+Withdrawn Students =
+CALCULATE(
+    MAX(stage_c_summary[student_count]),
+    stage_c_summary[relative_week] = 0
+)
+
+
+Clicks Week -8 =
+CALCULATE(
+    AVERAGE(stage_c_summary[avg_clicks]),
+    stage_c_summary[relative_week] = -8
+)
+
+
+Clicks Week 0 =
+CALCULATE(
+    AVERAGE(stage_c_summary[avg_clicks]),
+    stage_c_summary[relative_week] = 0
+)
+
+
+Avg Click Decline =
+VAR WeekMinus8 =
+    CALCULATE(
+        AVERAGE(stage_c_summary[avg_clicks]),
+        stage_c_summary[relative_week] = -8
+    )
+VAR Week0 =
+    CALCULATE(
+        AVERAGE(stage_c_summary[avg_clicks]),
+        stage_c_summary[relative_week] = 0
+    )
+RETURN
+    WeekMinus8 - Week0
+
+
+Avg Active Days Decline =
+VAR WeekMinus8 =
+    CALCULATE(
+        AVERAGE(stage_c_summary[avg_active_days]),
+        stage_c_summary[relative_week] = -8
+    )
+VAR Week0 =
+    CALCULATE(
+        AVERAGE(stage_c_summary[avg_active_days]),
+        stage_c_summary[relative_week] = 0
+    )
+RETURN
+    WeekMinus8 - Week0
+
+
+Active Rate at Withdrawal =
+CALCULATE(
+    AVERAGE(stage_c_summary[active_student_rate]),
+    stage_c_summary[relative_week] = 0
+)
+
+
+
+/* ============================================================
+   PAGE: VLE BENCHMARK GAP
+
+   Week 35 excluded due to unstable small-sample behavior.
+   ============================================================ */
+
+
+Avg Active Days Gap =
+CALCULATE(
+    AVERAGE(
+        vle_weekly_gap_summary[avg_active_days_gap]
+    ),
+    vle_weekly_gap_summary[week_no] < 35
+)
+
+
+Avg Clicks Gap =
+CALCULATE(
+    AVERAGE(
+        vle_weekly_gap_summary[avg_clicks_gap]
+    ),
+    vle_weekly_gap_summary[week_no] < 35
+)
+
+
+Largest Avg Active Days Gap =
+MINX(
+    VALUES(
+        vle_weekly_gap_summary[activity_type]
+    ),
+    CALCULATE(
+        AVERAGE(
+            vle_weekly_gap_summary[avg_active_days_gap]
+        ),
+        vle_weekly_gap_summary[week_no] < 35
+    )
+)
+
+
+Largest Avg Clicks Gap =
+MINX(
+    VALUES(
+        vle_weekly_gap_summary[activity_type]
+    ),
+    CALCULATE(
+        AVERAGE(
+            vle_weekly_gap_summary[avg_clicks_gap]
+        ),
+        vle_weekly_gap_summary[week_no] < 35
+    )
+)
+
+
+
+/* ============================================================
+   PAGE: ASSESSMENT
+   ============================================================ */
+
+
+Score Gap 0-7d =
+CALCULATE(
+    MAX(
+        assessment_period_summary[avg_score_gap]
+    ),
+    assessment_period_summary[withdraw_period]
+        = "0-7 days"
+)
+
+
+Withdrawn Score 0-7d =
+CALCULATE(
+    MAX(
+        assessment_period_summary[avg_stage_score]
+    ),
+    assessment_period_summary[withdraw_period]
+        = "0-7 days"
+)
+
+
+Benchmark Score 0-7d =
+CALCULATE(
+    MAX(
+        assessment_period_summary[avg_benchmark_score]
+    ),
+    assessment_period_summary[withdraw_period]
+        = "0-7 days"
+)
+
+
+Worsening Student Rate =
+CALCULATE(
+    MAX(
+        assessment_trend_summary[student_ratio]
+    ),
+    assessment_trend_summary[trend_type]
+        = "worsening"
+)

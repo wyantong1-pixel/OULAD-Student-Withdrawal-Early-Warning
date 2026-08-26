@@ -1,0 +1,25 @@
+# Raw OULAD dataset
+data/raw/*
+
+# Keep the raw directory itself
+!data/raw/.gitkeep
+
+# Power BI temporary / backup files
+*.pbit~
+*.pbix~
+~$*.pbix
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code local settings
+.vscode/
+
+# Temporary files
+*.tmp
+*.log

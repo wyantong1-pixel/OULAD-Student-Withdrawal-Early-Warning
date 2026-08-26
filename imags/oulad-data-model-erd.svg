@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#0f172a" flood-opacity=".10"/></filter>
+    <style>
+      .bg{fill:#f7f9fc}.card{fill:#fff;stroke:#d9e2ec;stroke-width:2}.head{fill:#173f5f}.head2{fill:#176b87}.title{font:700 26px Inter,Segoe UI,Arial,sans-serif;fill:#fff}.field{font:20px 'Cascadia Mono',Consolas,monospace;fill:#24364b}.key{font:700 15px Inter,Segoe UI,Arial,sans-serif;fill:#fff}.keypk{fill:#176b87}.keyfk{fill:#d97706}.keypf{fill:#6d4c9f}.line{fill:none;stroke:#6b7f93;stroke-width:3}.rel{font:700 17px Inter,Segoe UI,Arial,sans-serif;fill:#41566b}.meta{font:18px Inter,Segoe UI,Arial,sans-serif;fill:#60758a}.h1{font:800 45px Inter,Segoe UI,Arial,sans-serif;fill:#14324a}.sub{font:22px Inter,Segoe UI,Arial,sans-serif;fill:#60758a}.section{font:700 17px Inter,Segoe UI,Arial,sans-serif;letter-spacing:2px;fill:#176b87}.legend{font:18px Inter,Segoe UI,Arial,sans-serif;fill:#41566b}.note{font:17px Inter,Segoe UI,Arial,sans-serif;fill:#60758a}.dot{fill:#6b7f93}.crow{fill:none;stroke:#6b7f93;stroke-width:3;stroke-linecap:round}.soft{fill:#e8f3f7}.soft2{fill:#fff3df}
+    </style>
+  </defs>
+  <rect class="bg" width="2400" height="1350"/>
+  <text x="90" y="80" class="section">OPEN UNIVERSITY LEARNING ANALYTICS DATASET</text>
+  <text x="90" y="135" class="h1">OULAD Data Model</text>
+  <text x="90" y="175" class="sub">Raw source tables · entity relationships and analytical join keys</text>
+
+  <!-- connectors, behind cards -->
+  <path class="line" d="M440 662 H500 V368 H560"/><path class="line" d="M440 662 H500 V724 H560"/><path class="line" d="M440 662 H500 V965 H2075 V895"/>
+  <path class="line" d="M920 368 H1005"/><path class="line" d="M920 724 H1005"/><path class="line" d="M1365 724 H1450"/>
+  <path class="line" d="M1810 724 H1895"/>
+  <!-- course to studentInfo -->
+  <path class="line" d="M440 662 H470 V555 H965 V650 H1005" opacity=".72"/>
+
+  <!-- endpoint notation -->
+  <g class="rel"><text x="453" y="352">1</text><text x="527" y="352">N</text><text x="453" y="710">1</text><text x="527" y="710">N</text><text x="515" y="950">1</text><text x="2050" y="950">N</text>
+  <text x="943" y="352">1</text><text x="974" y="352">N</text><text x="943" y="708">1</text><text x="974" y="708">1</text><text x="1387" y="708">1</text><text x="1418" y="708">N</text><text x="1833" y="708">N</text><text x="1864" y="708">1</text><text x="945" y="635">1</text><text x="980" y="635">N</text></g>
+
+  <!-- courses -->
+  <g filter="url(#shadow)"><rect x="90" y="525" width="350" height="275" rx="18" class="card"/><path d="M90 543a18 18 0 0 1 18-18h314a18 18 0 0 1 18 18v57H90z" class="head"/>
+  <text x="120" y="575" class="title">courses</text>
+  <rect x="120" y="630" width="54" height="25" rx="7" class="keypf"/><text x="132" y="649" class="key">PK</text><text x="190" y="650" class="field">code_module</text>
+  <rect x="120" y="675" width="54" height="25" rx="7" class="keypf"/><text x="132" y="694" class="key">PK</text><text x="190" y="695" class="field">code_presentation</text>
+  <text x="120" y="747" class="field">module_presentation_length</text></g>
+
+  <!-- top: assessments -->
+  <g filter="url(#shadow)"><rect x="560" y="230" width="360" height="315" rx="18" class="card"/><path d="M560 248a18 18 0 0 1 18-18h324a18 18 0 0 1 18 18v57H560z" class="head2"/><text x="590" y="280" class="title">assessments</text>
+  <rect x="590" y="335" width="54" height="25" rx="7" class="keypk"/><text x="602" y="354" class="key">PK</text><text x="660" y="355" class="field">id_assessment</text>
+  <rect x="590" y="375" width="54" height="25" rx="7" class="keyfk"/><text x="602" y="394" class="key">FK</text><text x="660" y="395" class="field">code_module</text>
+  <rect x="590" y="415" width="54" height="25" rx="7" class="keyfk"/><text x="602" y="434" class="key">FK</text><text x="660" y="435" class="field">code_presentation</text>
+  <text x="590" y="480" class="field">assessment_type · date</text><text x="590" y="515" class="field">weight</text></g>
+
+  <g filter="url(#shadow)"><rect x="1005" y="230" width="360" height="315" rx="18" class="card"/><path d="M1005 248a18 18 0 0 1 18-18h324a18 18 0 0 1 18 18v57h-360z" class="head"/><text x="1035" y="280" class="title">studentAssessment</text>
+  <rect x="1035" y="335" width="54" height="25" rx="7" class="keypf"/><text x="1047" y="354" class="key">PK</text><text x="1105" y="355" class="field">id_assessment</text>
+  <rect x="1035" y="375" width="54" height="25" rx="7" class="keypf"/><text x="1047" y="394" class="key">PK</text><text x="1105" y="395" class="field">id_student</text>
+  <text x="1035" y="450" class="field">date_submitted</text><text x="1035" y="485" class="field">is_banked · score</text></g>
+
+  <!-- middle: student registration/info/vle -->
+  <g filter="url(#shadow)"><rect x="560" y="590" width="360" height="285" rx="18" class="card"/><path d="M560 608a18 18 0 0 1 18-18h324a18 18 0 0 1 18 18v57H560z" class="head2"/><text x="590" y="640" class="title">studentRegistration</text>
+  <rect x="590" y="695" width="54" height="25" rx="7" class="keypf"/><text x="602" y="714" class="key">PK</text><text x="660" y="715" class="field">code_module</text>
+  <rect x="590" y="735" width="54" height="25" rx="7" class="keypf"/><text x="602" y="754" class="key">PK</text><text x="660" y="755" class="field">code_presentation</text>
+  <rect x="590" y="775" width="54" height="25" rx="7" class="keypf"/><text x="602" y="794" class="key">PK</text><text x="660" y="795" class="field">id_student</text>
+  <text x="590" y="845" class="field">date_registration</text><text x="590" y="875" class="field">date_unregistration</text></g>
+
+  <g filter="url(#shadow)"><rect x="1005" y="565" width="360" height="375" rx="18" class="card"/><path d="M1005 583a18 18 0 0 1 18-18h324a18 18 0 0 1 18 18v57h-360z" class="head"/><text x="1035" y="615" class="title">studentInfo</text>
+  <rect x="1035" y="670" width="54" height="25" rx="7" class="keypf"/><text x="1047" y="689" class="key">PK</text><text x="1105" y="690" class="field">code_module</text>
+  <rect x="1035" y="710" width="54" height="25" rx="7" class="keypf"/><text x="1047" y="729" class="key">PK</text><text x="1105" y="730" class="field">code_presentation</text>
+  <rect x="1035" y="750" width="54" height="25" rx="7" class="keypf"/><text x="1047" y="769" class="key">PK</text><text x="1105" y="770" class="field">id_student</text>
+  <text x="1035" y="820" class="field">gender · region · age_band</text><text x="1035" y="855" class="field">highest_education · imd_band</text><text x="1035" y="890" class="field">studied_credits · disability</text><text x="1035" y="925" class="field">num_of_prev_attempts · final_result</text></g>
+
+  <g filter="url(#shadow)"><rect x="1450" y="565" width="360" height="330" rx="18" class="card"/><path d="M1450 583a18 18 0 0 1 18-18h324a18 18 0 0 1 18 18v57h-360z" class="head2"/><text x="1480" y="615" class="title">studentVle</text>
+  <rect x="1480" y="670" width="54" height="25" rx="7" class="keyfk"/><text x="1492" y="689" class="key">FK</text><text x="1550" y="690" class="field">code_module</text>
+  <rect x="1480" y="710" width="54" height="25" rx="7" class="keyfk"/><text x="1492" y="729" class="key">FK</text><text x="1550" y="730" class="field">code_presentation</text>
+  <rect x="1480" y="750" width="54" height="25" rx="7" class="keyfk"/><text x="1492" y="769" class="key">FK</text><text x="1550" y="770" class="field">id_student · id_site</text>
+  <text x="1480" y="805" class="field">date</text>
+  <text x="1480" y="835" class="field">sum_click</text></g>
+
+  <g filter="url(#shadow)"><rect x="1895" y="565" width="360" height="330" rx="18" class="card"/><path d="M1895 583a18 18 0 0 1 18-18h324a18 18 0 0 1 18 18v57h-360z" class="head"/><text x="1925" y="615" class="title">vle</text>
+  <rect x="1925" y="670" width="54" height="25" rx="7" class="keypf"/><text x="1937" y="689" class="key">PK</text><text x="1995" y="690" class="field">id_site</text>
+  <rect x="1925" y="710" width="54" height="25" rx="7" class="keyfk"/><text x="1937" y="729" class="key">FK</text><text x="1995" y="730" class="field">code_module</text>
+  <rect x="1925" y="750" width="54" height="25" rx="7" class="keyfk"/><text x="1937" y="769" class="key">FK</text><text x="1995" y="770" class="field">code_presentation</text>
+  <text x="1925" y="825" class="field">activity_type</text><text x="1925" y="860" class="field">week_from · week_to</text></g>
+
+  <!-- legend/footer -->
+  <rect x="560" y="1010" width="1695" height="195" rx="18" class="soft"/>
+  <text x="595" y="1052" class="section">KEY</text>
+  <rect x="595" y="1080" width="54" height="25" rx="7" class="keypk"/><text x="607" y="1099" class="key">PK</text><text x="665" y="1100" class="legend">unique identifier</text>
+  <rect x="930" y="1080" width="54" height="25" rx="7" class="keyfk"/><text x="942" y="1099" class="key">FK</text><text x="1000" y="1100" class="legend">module-presentation reference</text>
+  <rect x="1410" y="1080" width="54" height="25" rx="7" class="keypf"/><text x="1422" y="1099" class="key">PK</text><text x="1480" y="1100" class="legend">composite analytical key</text>
+  <text x="595" y="1150" class="note">Cardinality reflects the intended analytical joins. OULAD is distributed as CSV files, so key labels document</text>
+  <text x="595" y="1178" class="note">uniqueness and join grain rather than enforced database constraints.</text>
+  <text x="90" y="1300" class="note">Source: Kuzilek, Hlosta &amp; Zdrahal (2017) · Open University Learning Analytics Dataset</text>
+</svg>
