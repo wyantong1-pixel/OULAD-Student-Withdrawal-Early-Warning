@@ -44,7 +44,7 @@ The project integrates student registration, course outcomes, VLE interaction re
 
 The analytical base connects student registration records with course outcomes, VLE behavior, and assessment activity to support withdrawal-relative and benchmark-based analysis.
 
-![OULAD Data Model](imgs/oulad-data-model-erd.png)
+![OULAD Data Model](images/oulad-data-model-erd.png)
 
 ---
 
@@ -218,19 +218,19 @@ The Power BI report contains four analytical pages:
 
 ### Assessment Performance
 
-![Assessment Dashboard](imgs/Assessment.png)
+![Assessment Dashboard](images/Assessment.png)
 
 ### VLE Engagement Gap
 
-![VLE Gap Dashboard](imgs/Vle-Gap.png)
+![VLE Gap Dashboard](images/Vle-Gap.png)
 
 ### VLE Engagement Decline
 
-![VLE Decline Dashboard](imgs/Vle-Decline.png)
+![VLE Decline Dashboard](images/Vle-Decline.png)
 
 ### Early-Warning Summary
 
-![Executive Summary Dashboard](imgs/Executive-Summary.png)
+![Executive Summary Dashboard](images/Executive-Summary.png)
 
 ---
 
