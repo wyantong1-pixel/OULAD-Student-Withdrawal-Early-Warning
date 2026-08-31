@@ -1,0 +1,15 @@
+metric,value
+Landmark Week,Week 4
+Landmark Cohort Size,27322
+Future Withdrawals,5084
+Future Withdrawal Rate,18.61%
+Profile Only ROC-AUC,0.6385
+Profile Only PR-AUC,0.2805
+Final Model ROC-AUC,0.6701
+Final Model PR-AUC,0.3062
+ROC-AUC Improvement,+0.0316
+PR-AUC Improvement,+0.0258
+Recommended Intervention Capacity,20%
+Withdrawals Captured at Recommended Capacity,35.94%
+Precision at Recommended Capacity,32.30%
+Lift at Recommended Capacity,1.80x

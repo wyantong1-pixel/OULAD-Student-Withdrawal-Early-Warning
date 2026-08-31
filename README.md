@@ -1,35 +1,32 @@
 # OULAD Student Withdrawal Early-Warning Analysis
 
-## 1. Project Overview
+## Project Overview
 
-This project analyzes student withdrawal behavior using the Open University Learning Analytics Dataset (OULAD).
+This project develops an early-warning analysis for student withdrawal using the Open University Learning Analytics Dataset (OULAD).
 
-The objective is to identify behavioral and academic signals that emerge before student withdrawal and explore how these signals could support early-risk identification and targeted student intervention.
+It combines three complementary perspectives:
 
-The project focuses on two major dimensions:
+1. **Behavioral deterioration** — how VLE engagement changes before withdrawal.
+2. **Profile-adjusted benchmarking** — whether withdrawn students underperform comparable non-withdrawn students in VLE activity and assessments.
+3. **Week-4 prediction** — whether baseline profile and the first four weeks of VLE behavior can prioritize students for targeted support.
 
-1. VLE engagement behavior
-2. Assessment performance
-
-The analysis is descriptive and exploratory. The identified signals should not be interpreted as causal drivers of withdrawal or as a validated prediction model.
-
----
-
-## 2. Business Questions
-
-The project addresses the following questions:
-
-- Does student engagement decline before withdrawal?
-- Do withdrawn students behave differently from benchmark students?
-- Which VLE activity types show the strongest engagement gaps?
-- Does academic performance deteriorate as withdrawal approaches?
-- Can behavioral and academic signals be combined into an early-warning framework?
+The final deliverables include a reproducible MySQL feature pipeline, Python logistic-regression models, operational intervention-capacity outputs, and a five-page Power BI report.
 
 ---
 
-## 3. Data Sources
+## Business Questions
 
-Core OULAD tables used:
+- Does VLE engagement decline as withdrawal approaches?
+- Do engagement and assessment gaps remain after adjusting for student profile and course context?
+- How early does deterioration become visible?
+- Does Week 1-4 VLE behavior improve prediction beyond baseline student profile?
+- If support capacity is limited, how many future withdrawals can be reached by prioritizing the highest-risk students?
+
+---
+
+## Data
+
+The project uses the following OULAD tables:
 
 - `studentRegistration`
 - `studentInfo`
@@ -37,31 +34,31 @@ Core OULAD tables used:
 - `vle`
 - `studentAssessment`
 - `assessments`
+- `courses`
 
-### Data Model
+The main analytical grain is:
 
-The project integrates student registration, course outcomes, VLE interaction records, and assessment performance at the student-course-presentation level.
+> **module × presentation × student enrolment**
 
-The analytical base connects student registration records with course outcomes, VLE behavior, and assessment activity to support withdrawal-relative and benchmark-based analysis.
+This grain distinguishes separate enrolments when the same student appears in multiple modules or presentations.
 
 ![OULAD Data Model](images/oulad-data-model-erd.png)
 
+Raw OULAD files are not stored in the repository. Place them in `data/raw/` before running the SQL pipeline.
+
 ---
 
-## 4. Analytical Framework
+## Methodology
 
-### 4.1 VLE Withdrawal-Relative Analysis
+### 1. Withdrawal-relative VLE analysis
 
 Withdrawn students are aligned around their withdrawal week:
 
-- Week 0 = withdrawal week
-- Week -1 = one week before withdrawal
-- ...
-- Week -23 = twenty-three weeks before withdrawal
+- Week `0` = withdrawal week
+- Week `-1` = one week before withdrawal
+- Week `-8` = eight weeks before withdrawal
 
-The final dashboard focuses on the eight weeks immediately preceding withdrawal to highlight short-term behavioral deterioration.
-
-The analysis focuses on five major VLE activity types:
+The analysis measures clicks, active days, clicks per active day, and active-student rate across five major VLE activity types:
 
 - `forumng`
 - `homepage`
@@ -69,158 +66,165 @@ The analysis focuses on five major VLE activity types:
 - `resource`
 - `subpage`
 
-Core metrics include:
+A complete student-week-activity grid retains genuine zero-activity observations instead of excluding inactive students from the averages.
 
-- Clicks
-- Active days
-- Clicks per active day
-- Active student rate
+### 2. Profile-adjusted VLE benchmark
 
-This analysis examines whether engagement systematically declines as students approach withdrawal.
+The V2 benchmark compares withdrawn students with non-withdrawn students within the same module, presentation, course week, education group, and studied-credit group.
 
-### 4.2 VLE Benchmark Gap Analysis
+For each course week, the non-withdrawn baseline is reweighted to match the profile composition of withdrawn students who were still enrolled during that week.
 
-Withdrawn students are compared with benchmark students within the same:
+> **VLE gap = observed withdrawn-student activity − profile-adjusted expected normal activity**
 
-- Module
-- Presentation
-- Course week
-- Activity type
+A negative gap means withdrawn students showed lower engagement than the adjusted benchmark.
 
-The benchmark group consists of non-withdrawn students who remain valid participants in the corresponding course period.
+### 3. Profile-adjusted assessment benchmark
 
-Gap definition:
+Assessment benchmarks use non-withdrawn students from the same module, presentation, and assessment. A hierarchical matching strategy provides progressively broader fallback levels:
 
-**Gap = Withdrawn Students - Benchmark Students**
+| Level | Matching variables |
+|---|---|
+| L1 | Education + studied credits + disability |
+| L2 | Education + studied credits |
+| L3 | Education |
+| L4 | Same module, presentation, and assessment |
 
-Therefore:
+The most detailed level with at least 20 benchmark students is selected; L4 is the final fallback.
 
-- Negative gap = withdrawn students show lower engagement
-- Positive gap = withdrawn students show higher engagement
+> **Score gap = withdrawn-student score − profile-adjusted benchmark score**
 
-The comparison is based on standardized per-student engagement measures to reduce distortion caused by differences in group size.
+Student-level score-gap slopes are then used to classify assessment trajectories as worsening or improving.
 
-### 4.3 Assessment Benchmark Analysis
+### 4. Week-4 landmark prediction
 
-For each pre-withdrawal assessment record, benchmark students are matched based on:
+Prediction is made after four completed course weeks, using behavior observed during course days `0–27`.
 
-- Same module
-- Same presentation
-- Same assessment
-- Similar submission timing
+The eligible landmark cohort includes students who:
 
-Benchmark candidates are restricted to students submitting within a comparable time window, and the closest submission-day benchmark group is selected.
+- registered on or before course day 0; and
+- had not withdrawn by the end of day 27.
 
-Score gap definition:
+This prevents students who had already withdrawn from being included in a prediction made at Week 4.
 
-**Score Gap = Withdrawn Student Score - Benchmark Score**
+The target is withdrawal **after** the landmark date.
 
-A more negative score gap indicates weaker academic performance relative to comparable benchmark students.
+Three logistic-regression models are evaluated:
 
-Assessment performance is further grouped by time remaining before withdrawal to examine whether relative academic performance deteriorates as withdrawal approaches.
+1. **Profile Only — Week 4 Landmark**
+2. **Profile + Week 1-4 VLE**
+3. **Profile + VLE + Trend**
+
+The models use a student-grouped 80/20 split, ensuring that the same student cannot appear in both training and test data. All three models reuse the same split manifest for a fair comparison.
 
 ---
 
-## 5. Key Findings
+## Key Findings
 
-### 5.1 VLE Engagement Decline
+### Behavioral decline before withdrawal
 
 From eight weeks before withdrawal to the withdrawal week:
 
-- Average clicks declined by **3.20**
-- Average active days declined by **0.48**
-- Active student rate at withdrawal fell to approximately **20.9%**
+- Average clicks declined by **3.20**.
+- Average active days declined by **0.48 days**.
+- Active-student rate at withdrawal fell to approximately **20.9%**.
+- Deterioration became increasingly visible around **4–5 weeks before withdrawal**.
 
-The decline was visible across all five major VLE activity types.
+### Profile-adjusted VLE gap
 
-Engagement deterioration became increasingly evident around **4–5 weeks before withdrawal**, suggesting a potential early-warning window before withdrawal occurs.
+After adjusting the benchmark for course context and student profile:
 
-### 5.2 VLE Benchmark Gap
+- Average clicks gap: **−3.12**.
+- Average active-days gap: **−0.44**.
+- `homepage` showed the largest active-days deficit.
+- `oucontent` showed the largest click deficit.
 
-Across comparable course weeks, withdrawn students generally showed lower VLE engagement than benchmark students.
+The remaining negative gaps suggest that lower engagement was not explained only by differences in course presentation or baseline profile composition.
 
-Key results:
-
-- Average active-days gap: approximately **-0.48**
-- Average clicks gap: approximately **-3.40**
-- `homepage` showed the largest average active-days gap
-- `oucontent` showed a particularly pronounced click deficit
-- `resource` activity remained relatively close to the benchmark in active-day terms
-
-The persistent negative gaps indicate that lower online engagement is not limited to the final withdrawal period but is observable across multiple course weeks.
-
-Week 35 was excluded from the final trend visualization because the withdrawn-student sample became extremely small, producing unstable average gaps.
-
-### 5.3 Assessment Performance
-
-Withdrawn students consistently underperformed benchmark students before withdrawal.
+### Profile-adjusted assessment deterioration
 
 The average score gap widened as withdrawal approached:
 
-- **91+ days before withdrawal:** approximately **-8.33 points**
-- **0–7 days before withdrawal:** approximately **-18.33 points**
+| Time before withdrawal | Withdrawn avg. score | Benchmark avg. score | Score gap |
+|---|---:|---:|---:|
+| 91+ days | 68.21 | 76.60 | **−8.39** |
+| 0–7 days | 56.94 | 75.74 | **−18.80** |
 
-Benchmark scores remained relatively stable at approximately **75–77 points**, while withdrawn students' average scores declined substantially.
+Among students with sufficient assessment history:
 
-This suggests that the widening performance gap was primarily driven by deterioration among withdrawn students rather than deterioration in the benchmark group.
+- **62.7%** showed a worsening score-gap trend.
+- **37.3%** showed an improving trend.
 
-Among students with sufficient assessment history for trend estimation:
-
-- **64.7%** showed a worsening score-gap trend
-- **35.3%** showed an improving score-gap trend
-
-Assessment deterioration therefore provides a complementary signal alongside declining VLE engagement.
+The benchmark remained relatively stable while withdrawn-student performance declined, indicating that the widening gap was driven primarily by deterioration among withdrawn students.
 
 ---
 
-## 6. Early-Warning Framework
+## Week-4 Prediction Results
 
-The combined analysis suggests a progressive withdrawal-risk pattern:
+The full Week-4 landmark cohort contained:
 
-**VLE Behavioral Signals → Persistent Engagement Gap → Academic Deterioration → Elevated Withdrawal Risk**
+- **27,322** eligible enrolments.
+- **5,084** subsequent withdrawals.
+- **18.61%** future withdrawal rate.
 
-Potential behavioral signals include:
+Model performance was evaluated on the common held-out student group:
 
-- Declining clicks
-- Declining active days
-- Declining active student participation
-- Persistent negative engagement gaps relative to benchmark students
+| Model | ROC-AUC | PR-AUC | Δ ROC-AUC vs profile | Δ PR-AUC vs profile |
+|---|---:|---:|---:|---:|
+| Profile Only — Week 4 Landmark | 0.6385 | 0.2805 | — | — |
+| **Profile + Week 1-4 VLE** | **0.6701** | **0.3062** | **+0.0316** | **+0.0257** |
+| Profile + VLE + Trend | 0.6714 | 0.3076 | +0.0329 | +0.0271 |
 
-Potential academic signals include:
+The second model was selected as the final model because it captured nearly all of the available improvement without the additional trend-feature complexity. Trend features produced only marginal incremental gain.
 
-- Widening assessment score gaps
-- Declining assessment performance
-- Persistent worsening score-gap trends
+### Risk stratification
 
-Students exhibiting multiple persistent signals may represent a higher-priority group for targeted support.
+Observed withdrawal rates in the held-out cohort differed substantially across risk groups:
 
-A practical monitoring framework could therefore follow three stages:
+| Risk group | Students | Observed withdrawal rate |
+|---|---:|---:|
+| Low Risk | 3,286 | 11.99% |
+| Moderate Risk | 1,095 | 21.64% |
+| Elevated Risk | 548 | 29.20% |
+| High Risk | 274 | 27.37% |
+| Very High Risk | 274 | 43.43% |
 
-1. **Monitor**  
-   Track sustained deterioration in clicks and active days rather than isolated weekly fluctuations.
+The Very High Risk group had approximately **3.6×** the withdrawal rate of the Low Risk group. The middle groups were not strictly monotonic, so the scores are best used for prioritization rather than as rigid diagnostic categories.
 
-2. **Combine**  
-   Combine behavioral and academic signals, prioritizing students who show both persistent VLE gaps and worsening assessment performance.
+### Intervention capacity
 
-3. **Intervene**  
-   Use sustained deterioration as an early-warning trigger for targeted student support before withdrawal becomes imminent.
+| Support capacity | Students flagged | Withdrawals captured | Precision | Lift |
+|---:|---:|---:|---:|---:|
+| 5% | 274 | 12.08% | 43.43% | 2.41× |
+| 10% | 548 | 19.70% | 35.40% | 1.97× |
+| 15% | 822 | 27.82% | 33.33% | 1.85× |
+| **20%** | **1,096** | **35.94%** | **32.30%** | **1.80×** |
+| 25% | 1,370 | 42.74% | 30.73% | 1.71× |
+| 30% | 1,644 | 48.83% | 29.26% | 1.63× |
+| 40% | 2,191 | 60.00% | 26.97% | 1.50× |
+
+This analysis allows an institution to align its intervention threshold with available support capacity instead of relying on a single arbitrary probability cutoff.
 
 ---
 
-## 7. Power BI Dashboard
+## Power BI Report
 
-The Power BI report contains four analytical pages:
+The updated Power BI report is stored at:
+
+`dashboard/oulad_user_behavior_analysis_v2_updated.pbix`
+
+It contains five pages:
 
 1. **Assessment Performance Before Withdrawal**
 2. **VLE Engagement Gap Before Withdrawal**
 3. **Student Engagement Decline Before Withdrawal**
 4. **Student Withdrawal Early-Warning Summary**
+5. **Week-4 Withdrawal Risk Prediction**
 
 ### Assessment Performance
 
 ![Assessment Dashboard](images/Assessment.png)
 
-### VLE Engagement Gap
+### Profile-Adjusted VLE Gap
 
 ![VLE Gap Dashboard](images/Vle-Gap.png)
 
@@ -228,115 +232,157 @@ The Power BI report contains four analytical pages:
 
 ![VLE Decline Dashboard](images/Vle-Decline.png)
 
-### Early-Warning Summary
+### Executive Summary
 
 ![Executive Summary Dashboard](images/Executive-Summary.png)
 
----
+### Week-4 Withdrawal Risk Prediction
 
-## 8. Tools
+![Week-4 Withdrawal Risk Prediction Dashboard](images/Early-Warning%20Prediction.png)
 
-- MySQL 8.0
-- SQL
-- Power BI
-- DAX
-- Visual Studio Code
+The prediction page compares the three models, shows withdrawals captured at different intervention capacities, and displays observed withdrawal rates across operational risk groups.
 
 ---
 
-## 9. Repository Structure
+## Repository Structure
 
 ```text
-OULAD_Student_Withdrawal/
+OULAD_Student_Withdrawal_Early_Warning/
 │
 ├── dashboard/
 │   ├── measures.dax
-│   └── oulad_user_behavior_analysis.pbix
+│   └── oulad_user_behavior_analysis_v2_updated.pbix
 │
 ├── data/
-│   ├── raw/
-│   └── processed/
-│       ├── assessment_period_summary.csv
-│       ├── assessment_trend_summary.csv
-│       ├── stage_c_summary.csv
-│       └── vle_weekly_gap_summary.csv
+│   ├── raw/                         # Original OULAD files; not committed
+│   └── processed/                   # SQL exports used by Python/Power BI
 │
-├── docs/
-│   └── project_summary.pdf
-│
-├── imgs/
-│   ├── oulad-data-model-erd.png
-│   ├── oulad-data-model-erd.svg
+├── images/
 │   ├── Assessment.png
-│   ├── Executive_Summary.png
+│   ├── Early-Warning Prediction.png
+│   ├── Executive-Summary.png
 │   ├── Vle-Decline.png
-│   └── Vle-Gap.png
+│   ├── Vle-Gap.png
+│   └── oulad-data-model-erd.png
+│
+├── outputs/
+│   └── model_results/
+│       ├── intervention_capacity.csv
+│       ├── model_comparison.csv
+│       ├── prediction_summary.csv
+│       └── week4_student_risk_scores.csv
 │
 ├── sql/
 │   ├── 01_data_preparation.sql
 │   ├── 02_vle_decline_analysis.sql
 │   ├── 03_vle_benchmark_gap.sql
 │   ├── 04_assessment_analysis.sql
-│   └── 05_validation_queries.sql
+│   ├── 05_validation_queries.sql
+│   ├── 06_student_profile_base.sql
+│   ├── 07_assessment_profile_adjusted_benchmark.sql
+│   ├── 08_vle_profile_adjusted_benchmark.sql
+│   └── 09_week4_prediction_features.sql
+│
+├── src/
+│   ├── 01_profile_baseline_model.py
+│   ├── 02_week4_vle_model.py
+│   ├── 03_week4_trend_model.py
+│   ├── 04_export_model_results.py
+│   └── profile_analysis.py          # Optional explanatory analysis
 │
 └── README.md
 ```
 
 ---
 
-## 10. Methodology Notes
+## Reproducing the Analysis
 
-Several design decisions were used to improve analytical consistency.
+### Requirements
 
-### Student-Course Grain
+- MySQL 8.0+
+- Python 3.10+
+- Power BI Desktop
+- Python packages: `pandas`, `numpy`, `scikit-learn`, and `statsmodels`
 
-The core analytical base is constructed at:
+### 1. Prepare the database
 
-**module × presentation × student**
+Load the original OULAD tables into the MySQL database:
 
-This ensures registration status, final result, VLE behavior, and assessment performance can be consistently connected.
+```sql
+USE oulad_user_behavior_analysis;
+```
 
-### Withdrawal-Relative Time
+### 2. Run SQL scripts in order
 
-For behavioral decline analysis, calendar course weeks are converted into withdrawal-relative weeks so students withdrawing at different points in their courses can be compared on a common timeline.
+```text
+01_data_preparation.sql
+02_vle_decline_analysis.sql
+03_vle_benchmark_gap.sql
+04_assessment_analysis.sql
+05_validation_queries.sql
+06_student_profile_base.sql
+07_assessment_profile_adjusted_benchmark.sql
+08_vle_profile_adjusted_benchmark.sql
+09_week4_prediction_features.sql
+```
 
-### Benchmark Comparison
+Export the final SQL tables required by Python and Power BI into `data/processed/`.
 
-Benchmark comparisons are performed within comparable course contexts rather than comparing withdrawn students with the entire student population.
+### 3. Run the prediction pipeline
 
-For VLE behavior, comparison is performed within the same course presentation, week, and activity type.
+From the project root:
 
-For assessment performance, comparison is performed within the same assessment and similar submission timing.
+```bash
+python src/01_profile_baseline_model.py
+python src/02_week4_vle_model.py
+python src/03_week4_trend_model.py
+python src/04_export_model_results.py
+```
 
-### Zero-Activity Treatment
+The first script creates a shared student-level train/test split. Scripts 2 and 3 reuse that split, and script 4 builds the final dashboard-ready result tables from the actual model outputs.
 
-Expected student-week-activity combinations are explicitly constructed so that genuine inactivity can be represented as zero rather than disappearing from the dataset.
+The optional baseline association analysis can be run separately:
 
-This prevents engagement averages from being calculated only among students who were already active.
+```bash
+python src/profile_analysis.py
+```
+
+### 4. Open the Power BI report
+
+Open `dashboard/oulad_user_behavior_analysis_v2_updated.pbix` and refresh the processed CSV sources if their local paths have changed.
 
 ---
 
-## 11. Limitations
+## Tools
 
-- The analysis is observational rather than causal.
-- The project identifies potential risk signals but does not validate a predictive model.
-- Benchmark students are analytical comparison groups and should not automatically be interpreted as perfect counterfactual controls.
-- Late-course VLE weeks contain smaller withdrawn-student samples and therefore greater statistical instability.
-- Assessment observations occur less frequently than VLE events.
-- Students have different withdrawal timing and course exposure lengths, which may affect the amount of available behavioral history.
-- The identified early-warning window should be validated on additional cohorts before operational deployment.
-- Benchmark definitions and intervention thresholds would require further validation before the framework could be used in a real student-support system.
+- MySQL 8.0
+- SQL
+- Python
+- pandas and NumPy
+- scikit-learn
+- statsmodels
+- Power BI and DAX
+- Visual Studio Code
 
 ---
 
-## 12. Conclusion
+## Limitations
 
-The analysis identifies a consistent pattern of deterioration before student withdrawal.
+- The benchmark analyses and profile odds ratios are observational and should not be interpreted as causal effects.
+- Model discrimination is moderate; predictions should support human prioritization, not automatic decisions about students.
+- Performance is based on one student-grouped holdout split and should be validated with additional cohorts or grouped cross-validation.
+- Probability calibration and fairness across demographic groups require further evaluation before operational deployment.
+- OULAD is historical data from a specific distance-learning context, so results may not generalize directly to other institutions.
+- Assessment events are less frequent than VLE interactions, limiting trend estimation for some students.
+- Risk groups are operational bands and are not perfectly monotonic in the held-out sample.
+- Intervention-capacity results estimate prioritization performance; they do not measure whether an intervention would prevent withdrawal.
 
-Withdrawn students showed declining VLE engagement, persistent engagement deficits relative to benchmark students, and increasingly weaker assessment performance as withdrawal approached.
+---
 
-Behavioral deterioration became particularly visible several weeks before withdrawal, while assessment score gaps widened substantially closer to withdrawal.
+## Conclusion
 
-Taken together, these findings suggest that combining behavioral engagement and academic performance signals may provide a stronger basis for early identification of students at increasing withdrawal risk.
+The project shows a consistent progression from early disengagement to withdrawal risk.
 
-The framework developed in this project should be interpreted as an exploratory early-warning approach rather than a validated predictive system.
+Withdrawn students displayed declining VLE activity, persistent engagement deficits relative to profile-adjusted benchmarks, and widening assessment score gaps as withdrawal approached. A Week-4 model combining baseline profile with early VLE behavior improved held-out ROC-AUC from **0.6385 to 0.6701** and PR-AUC from **0.2805 to 0.3062**.
+
+The model is most useful as a capacity-aware prioritization tool: support teams can select the highest-risk share of the cohort according to available resources and understand the corresponding trade-off between withdrawal coverage and precision.

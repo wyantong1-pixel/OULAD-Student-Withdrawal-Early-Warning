@@ -1,0 +1,4 @@
+model,roc_auc,pr_auc,selected_final_model,delta_roc_auc_vs_profile,delta_pr_auc_vs_profile
+Profile Only - Week 4 Landmark,0.6385,0.2805,0,0.0,0.0
+Profile + Week 1-4 VLE,0.6701,0.3062,1,0.03160000000000007,0.0257
+Profile + VLE + Trend,0.6714,0.3076,0,0.03290000000000004,0.027099999999999957
